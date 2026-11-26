@@ -191,7 +191,7 @@ impl eframe::App for NebulaApp {
         let ctx = ui.ctx().clone();
         self.drain(&ctx);
 
-        let focused = ctx.input(|i| i.viewport().focused.unwrap_or(true));
+        let focused = self.demo || ctx.input(|i| i.viewport().focused.unwrap_or(true));
         if focused != self.focused {
             self.focused = focused;
             self.send(Cmd::Focused(focused));

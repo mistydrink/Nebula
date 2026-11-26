@@ -4,8 +4,8 @@ A tiny Spotify player for **macOS and Windows**, written in Rust. It has a purpl
 
 Nebula is a remote control for Spotify. Paste a playlist link and it plays through your own Spotify app using Spotify Connect, so it stays small: a ~7 MB app with no browser engine inside.
 
+<p align="center"><img src="docs/overview.webp" width="690" alt="Nebula: full player and mini player in several themes"></p>
 <p align="center"><img src="docs/player.png" width="300" alt="Nebula player"> <img src="docs/setup.png" width="300" alt="Setup screen"></p>
-<p align="center"><img src="docs/mini.png" width="360" alt="Mini player"></p>
 
 ## Features
 
