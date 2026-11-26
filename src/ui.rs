@@ -33,6 +33,10 @@ pub struct NebulaApp {
     client_input: String,
     focused: bool,
     applied_theme: Option<usize>,
+    /// The display scale factor we last saw. A change means the window just moved to a
+    /// monitor with a different scale (e.g. 100% vs 150%), which is also the one time we
+    /// have to actively re-assert our logical size on Windows — see `ui()`.
+    last_scale: f32,
     play_after: Option<Instant>,
     /// Set when the OS blur (macOS vibrancy / Windows Mica or Acrylic) is active,
     /// so the painted background can be see-through.
@@ -71,6 +75,7 @@ impl NebulaApp {
             vol_sent: Instant::now(),
             focused: true,
             applied_theme: None,
+            last_scale: 0.0,
             play_after: None,
             glass,
             demo,
@@ -199,6 +204,20 @@ impl eframe::App for NebulaApp {
         if self.applied_theme != Some(self.cfg.theme) {
             apply_visuals(&ctx, &self.t());
             self.applied_theme = Some(self.cfg.theme);
+        }
+
+        // Moving the window to a monitor with a different display scale changes this.
+        // On Windows, the OS resizes the window's pixel size to match (that's also why the
+        // window has to stay OS-resizable at all, see main.rs); without this, the window
+        // would end up the wrong physical size on the new monitor. We just reassert our
+        // intended logical size every time the scale changes, which keeps it looking right
+        // on both sides of the move. The first frame only records the starting scale.
+        let scale = ctx.input(|i| i.viewport().native_pixels_per_point).unwrap_or_else(|| ctx.pixels_per_point());
+        if self.last_scale == 0.0 {
+            self.last_scale = scale;
+        } else if (scale - self.last_scale).abs() > 0.001 {
+            self.last_scale = scale;
+            ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(if self.cfg.compact { COMPACT_SIZE } else { FULL_SIZE }));
         }
         if let Some(at) = self.play_after {
             if Instant::now() >= at {
@@ -651,7 +670,7 @@ impl NebulaApp {
             "shuffle",
             &t,
             shuffle,
-            |p, c, col| icon_shuffle(p, c, col),
+            icon_shuffle,
         )
         .clicked()
         {
@@ -723,7 +742,7 @@ impl NebulaApp {
             "repeat",
             &t,
             rep_on,
-            |p, c, col| icon_repeat(p, c, col),
+            icon_repeat,
         )
         .clicked()
         {

@@ -19,7 +19,14 @@ fn main() -> eframe::Result {
         } else {
             ui::FULL_SIZE
         })
-        .with_resizable(false)
+        // Resizable at the OS level, even though nothing in our UI lets you drag an edge
+        // (there's no OS border to grab with decorations off). A plain `false` here is what
+        // makes Windows refuse to move the window onto a second monitor with a different
+        // display scale: Windows needs to resize the window as part of that move, and a
+        // non-resizable window blocks it, so the drag just gets stuck partway or not at all.
+        // The app still keeps a fixed *logical* size itself; see the DPI-change handling
+        // in ui.rs, which reasserts that size after a move changes the scale factor.
+        .with_resizable(true)
         .with_decorations(false) // we draw our own macOS-style title bar on every OS
         .with_transparent(true)
         .with_icon(std::sync::Arc::new(icon()));
